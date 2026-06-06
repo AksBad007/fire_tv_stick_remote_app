@@ -3,16 +3,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Volume Icon Body -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,40 L45,40 L60,25 L60,83 L45,68 L30,68 Z" />
-    <!-- Volume Up (+) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M75,44 L81,44 L81,50 L85,50 L85,44 L91,44 L91,40 L85,40 L85,34 L81,34 L81,40 L75,40 Z" />
-    <!-- Volume Down (-) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M75,68 L91,68 L91,64 L75,64 Z" />
+    <group
+        android:translateX="18"
+        android:translateY="18">
+        <!-- Scaled down to fit within safe zone (approx 72x72) -->
+        <!-- Volume Icon Body -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M15,27 L25,27 L35,17 L35,55 L25,45 L15,45 Z" />
+        <!-- Volume Up (+) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M45,29 L49,29 L49,33 L52,33 L52,29 L56,29 L56,26 L52,26 L52,22 L49,22 L49,26 L45,26 Z" />
+        <!-- Volume Down (-) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M45,45 L56,45 L56,42 L45,42 Z" />
+    </group>
 </vector>

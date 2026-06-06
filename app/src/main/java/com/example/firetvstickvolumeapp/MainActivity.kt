@@ -5,10 +5,14 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,6 +21,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -60,8 +65,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
     var ip by remember { mutableStateOf(initialIp) }
+    var deviceName by remember { mutableStateOf("") }
     var isConnecting by remember { mutableStateOf(false) }
     var isConnected by remember { mutableStateOf(KadbController.isConnected()) }
+    var showInstructions by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -107,9 +114,10 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
                     onSaveIp(ip)
                     scope.launch {
                         KadbController.connect(ip)
-                            .onSuccess {
+                            .onSuccess { name ->
                                 isConnected = true
-                                Toast.makeText(context, "Connected!", Toast.LENGTH_SHORT).show()
+                                deviceName = name
+                                Toast.makeText(context, "Connected to $name", Toast.LENGTH_SHORT).show()
                             }
                             .onFailure {
                                 Toast.makeText(context, "Failed: ${it.message}", Toast.LENGTH_LONG).show()
@@ -132,8 +140,52 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
                     Text("CONNECT")
                 }
             }
+
+            // Setup Instructions Accordion
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .background(Color(0xFF1E1E1E), RoundedCornerShape(12.dp))
+                    .clickable { showInstructions = !showInstructions }
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "How to find IP & setup?",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Icon(
+                        imageVector = if (showInstructions) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = Color.White
+                    )
+                }
+
+                AnimatedVisibility(visible = showInstructions) {
+                    Column(modifier = Modifier.padding(top = 12.dp)) {
+                        InstructionStep("1. Enable ADB Debugging", "Settings > My Fire TV > About. Click Device Name 7 times. Then go to Developer Options > Enable ADB Debugging.")
+                        Spacer(modifier = Modifier.height(12.dp))
+                        InstructionStep("2. Find IP Address", "Settings > My Fire TV > About > Network. Note down the IP Address.")
+                    }
+                }
+            }
         } else {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            Text(
+                text = "Connected to $deviceName",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.Gray
+            )
+            
+            Spacer(modifier = Modifier.height(16.dp))
             
             VolumeIconButton(
                 iconResId = R.drawable.ic_volume_up,
@@ -141,6 +193,7 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
                 onClick = {
                     scope.launch {
                         KadbController.volumeUp().onFailure {
+                            KadbController.disconnect()
                             isConnected = false
                             Toast.makeText(context, "Connection lost", Toast.LENGTH_SHORT).show()
                         }
@@ -154,6 +207,7 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
                 onClick = {
                     scope.launch {
                         KadbController.volumeDown().onFailure {
+                            KadbController.disconnect()
                             isConnected = false
                         }
                     }
@@ -166,6 +220,7 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
                 onClick = {
                     scope.launch {
                         KadbController.mute().onFailure {
+                            KadbController.disconnect()
                             isConnected = false
                         }
                     }
@@ -174,10 +229,21 @@ fun VolumeControlScreen(initialIp: String, onSaveIp: (String) -> Unit) {
             
             Spacer(modifier = Modifier.weight(1f))
             
-            TextButton(onClick = { isConnected = false }) {
+            TextButton(onClick = { 
+                KadbController.disconnect()
+                isConnected = false 
+            }) {
                 Text("Disconnect", color = Color.Gray)
             }
         }
+    }
+}
+
+@Composable
+fun InstructionStep(title: String, description: String) {
+    Column {
+        Text(title, color = Color.White, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+        Text(description, color = Color.Gray, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
     }
 }
 

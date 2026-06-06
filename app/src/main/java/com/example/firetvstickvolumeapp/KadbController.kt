@@ -21,20 +21,31 @@ object KadbController {
         KadbCert.configure(store)
     }
 
-    suspend fun connect(ip: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun connect(ip: String): Result<String> = withContext(Dispatchers.IO) {
+        disconnect() // Close any previous connection
         try {
             kadb = Kadb.create(ip, 5555)
-            // A simple shell command to verify connection
-            val response = kadb?.shell("echo 'connected'")
-            if (response != null) {
-                Result.success(Unit)
+            // Get device model name
+            val response = kadb?.shell("settings get global device_name")
+            val deviceName = response?.allOutput?.trim()
+            if (!deviceName.isNullOrBlank()) {
+                Result.success(deviceName)
             } else {
-                Result.failure(Exception("Failed to establish connection to $ip"))
+                Result.failure(Exception("Unauthorized or device unreachable"))
             }
         } catch (e: Exception) {
             Log.e(TAG, "Connection error", e)
             Result.failure(e)
         }
+    }
+
+    fun disconnect() {
+        try {
+            kadb?.close()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error closing connection", e)
+        }
+        kadb = null
     }
 
     suspend fun volumeUp(): Result<Unit> = executeShell("input keyevent 24")
