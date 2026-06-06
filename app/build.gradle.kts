@@ -4,15 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.firetvstickvolmeapp"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    namespace = "com.example.firetvstickvolumeapp"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.firetvstickvolmeapp"
+        applicationId = "com.example.firetvstickvolumeapp"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -39,11 +35,14 @@ android {
 
 dependencies {
     implementation("com.flyfishxu:kadb:2.1.1")
+    implementation("com.squareup.okio:okio:3.9.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

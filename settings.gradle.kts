@@ -23,5 +23,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fire Tv Stick Volme app"
+rootProject.name = "Fire TV Stick Volume App"
 include(":app")
